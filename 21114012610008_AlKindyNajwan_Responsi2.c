@@ -7,7 +7,7 @@
 
 #define max_text 100
 
-typedef struct Lagu {
+typedef struct Lagu{
     int id;
     char judul[max_text];
     char artis[max_text];
@@ -18,7 +18,7 @@ typedef struct Lagu {
     struct Lagu *prev;
 } Lagu;
 
-typedef struct {
+typedef struct{
     Lagu *head;
     Lagu *current;
     int jumlah;
@@ -26,6 +26,7 @@ typedef struct {
 } Playlist;
 
 void tambahLagu(Playlist *p, Lagu *baru);
+void hapusLagu(Playlist *p, Lagu *hapus);
 
 int main(){
 
@@ -34,16 +35,36 @@ int main(){
 }
 
 void tambahLagu(Playlist *p, Lagu *baru){
-    if (p->head == NULL){
+    if(p->head == NULL){
         baru->next = baru;
         baru->prev = baru;
         p->head = baru;
         p->current = baru;
-    } else{
+    }else{
         Lagu *ekor = p->head->prev;
         baru->prev = ekor;
         baru->next = p->head;
         ekor->next = baru;
         p->head->prev = baru;
     }
+    p->jumlah++;
+}
+
+void hapusLagu(Playlist *p, Lagu *hapus){
+    if(hapus->next == hapus){
+        p->head = NULL;
+        p->current = NULL;
+    }else{
+        hapus->prev->next = hapus->next;
+        hapus->next->prev = hapus->prev;
+
+        if(p->head == hapus){
+            p->head = hapus->next;
+        }
+        if(p->current == hapus){
+            p-current = hapus->next;
+        }
+    }
+    free(hapus);
+    p->jumlah--;
 }
