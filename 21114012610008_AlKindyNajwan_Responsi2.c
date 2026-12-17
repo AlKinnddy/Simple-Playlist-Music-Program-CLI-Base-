@@ -27,6 +27,7 @@ typedef struct{
 
 void tambahLagu(Playlist *p, Lagu *baru);
 void hapusLagu(Playlist *p, Lagu *hapus);
+void tampilkanPlaylist(Playlist *p);
 Lagu *cariLagu(Playlist *p, int id);
 
 int main(){
@@ -84,4 +85,25 @@ Lagu *cariLagu(Playlist *p, int id){
     }while(bantu != p->head);
 
     return NULL;
+}
+
+void tampilkanPlaylist(Playlist *p){
+    if(p-> head == NULL){
+        pritnf("Playlist masih kosong.\n");
+        return;
+    }
+
+    Lagu *bantu = p->head;
+    int nomor = 1;
+    do{
+        printf("%d. [ID %d] %s - %s (%d:%.2f)", nomor, bantu->id, bantu->judul, bantu->artis, bantu->durasi / 60, bantu->durasi % 60);
+        
+        if(bantu = p->current){
+            print(" <---- diputar");
+        }
+        printf("\n");
+
+        bantu = bantu->next;
+        nomor++;
+    }while(bantu != p->head);
 }
