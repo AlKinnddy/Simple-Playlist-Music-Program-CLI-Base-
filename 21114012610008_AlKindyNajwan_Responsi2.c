@@ -5,7 +5,7 @@
 #include <time.h>
 #include <ctype.h>
 
-#define max_text 100
+#define MAX_TEXT 100
 
 typedef struct Lagu{
     int id;
@@ -27,6 +27,7 @@ typedef struct{
 
 void tambahLagu(Playlist *p, Lagu *baru);
 void hapusLagu(Playlist *p, Lagu *hapus);
+Lagu *cariLagu(Playlist *p, int id);
 
 int main(){
 
@@ -62,9 +63,25 @@ void hapusLagu(Playlist *p, Lagu *hapus){
             p->head = hapus->next;
         }
         if(p->current == hapus){
-            p-current = hapus->next;
+            p->current = hapus->next;
         }
     }
     free(hapus);
     p->jumlah--;
+}
+
+Lagu *cariLagu(Playlist *p, int id){
+    if(p->head == NULL){
+        return NULL;
+    }
+
+    Lagu *bantu = p->head;
+    do{
+        if(bantu->id == id){
+            return bantu;
+        }
+        bantu = bantu->next;
+    }while(bantu != p->head);
+
+    return NULL;
 }
