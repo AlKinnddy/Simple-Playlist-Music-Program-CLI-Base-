@@ -27,17 +27,21 @@ typedef struct{
 void tambahLagu(Playlist *p, Lagu *baru);
 void hapusLagu(Playlist *p, Lagu *hapus);
 void tampilkanPlaylist(Playlist *p);
+void tambahLaguBaru(Playlist *p, int id, const char *judul, const char *artis, int durasi, int genre);
+void bebaskanSemua(Playlist *p);
 Lagu *buatLagu(int id, const char *judul, const char *artis, int durasi, int genre); //durasinya dalam detik
 Lagu *cariLagu(Playlist *p, int id);
 
 int main(void){
     Playlist playlist = {NULL, NULL, 0, 0};
 
-    tambahLagu(&playlist, buatLagu(1, "Kangen (Ku Kan Datang)", "Dewa 19", 335, 0));
-    tambahLagu(&playlist, buatLagu(2, "Lalu Biru", "eleanor whisper", 325, 0));
-    tambahLagu(&playlist, buatLagu(3, "Anything You Want", "Reality Club", 237, 0));
+    tambahLaguBaru(&playlist, 1, "Kan gen (Ku Kan Datang)", "Dewa 19", 335, 0);
+    tambahLaguBaru(&playlist, 2, "Lalu Biru", "eleanor whisper", 325, 0);
+    tambahLaguBaru(&playlist, 3, "Anything You Want", "Reality Club", 237, 0);
 
     tampilkanPlaylist(&playlist);
+    
+    bebaskanSemua(&playlist);
 
     return 0;
 }
@@ -132,4 +136,19 @@ Lagu *buatLagu(int id, const char *judul, const char *artis, int durasi, int gen
     baru->prev = NULL;
 
     return baru;
+}
+
+void tambahLaguBaru(Playlist *p, int id, const char *judul, const char *artis, int durasi, int genre){
+    Lagu *baru = buatLagu(id, judul, artis, durasi, genre);
+    if(baru == NULL){
+        printf("Gagal menambah lagu: memori penuh.\n");
+        return;
+    }
+    tambahLagu(p, baru);
+}
+
+void bebaskanSemua(Playlist *p) {
+    while (p->head != NULL) {
+        hapusLagu(p, p->head);
+    }
 }
