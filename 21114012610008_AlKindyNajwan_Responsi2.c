@@ -5,7 +5,13 @@
 #include <time.h>
 #include <ctype.h>
 
-#define MAX_TEXT 100
+#define MAX_TEXT 100    
+#define MAX_GENRE 20
+#define JUMLAH_GENRE 5
+
+const char [JUMLAH_GENRE][MAX_GENRE] = {
+    "Pop", "Rock", "Indie", "R&B", "lainnya"
+}
 
 typedef struct Lagu{
     int id;
@@ -33,7 +39,10 @@ void bacaTeks(const char *pesan, char *tujuan, int ukuran);
 void nextLagu(Playlist *p);
 void previousLagu(Playlist *p);
 void tampilkanMenu(void);
+void tampilkanGenre(void);
 int bacaInt(const char *pesan, int min, int max);
+int hitungDurasi(Lagu *node, Lagu *head);
+int hitungTotalDurasi(Playlist *p);
 Lagu *buatLagu(int id, const char *judul, const char *artis, int durasi, int genre); //durasinya dalam detik
 Lagu *cariLagu(Playlist *p, int id);
 
@@ -58,6 +67,8 @@ int main(void){
                 int menit = bacaInt("Durasi (menit): ", 0, 600);
                 int detik = bacaInt("Durasi (detik): ", 0, 59);
                 int durasi = menit * 60 + detik;
+                tampilkanGenre();
+                int genre = bacaInt("Pilih Genre: ", 1, JUMLAH_GENRE) - 1;
 
                 if(durasi == 0){
                     printf("Durasi tidak boleh nol!\n");
@@ -88,17 +99,24 @@ int main(void){
                 break;
             }
             case 4: {
-                nextLagu(&playlist);
-                tampilkanPlaylist(&playlist);
+                if(nextLagu(&playlist)){
+                    tampilkanPlaylist(&playlist);
+                }
                 break;
             }
             case 5: {
-                previousLagu(&playlist);
-                tampilkanPlaylist(&playlist);
+                if(previousLagu(&playlist)){
+                    tampilkanPlaylist(&playlist);
+                }
                 break;
             }
             case 6: {
                 playlist.repeat = !playlist.repeat;
+                break;
+            }
+            case 7:{
+                int total = hitungTotalDurasi(&playlist);
+                printf("Waww! kamu mendengarkan selama %d:%.02d dari %d lagu...", total / 60, total % 60, playlist.jumlah);
                 break;
             }
             case 0: {
@@ -125,6 +143,7 @@ void tampilkanMenu(void){
     printf("4. Next\n");
     printf("5. Previous\n");
     printf("6. Repeat ON/OFF\n");
+    printf("7. Total Durasi Mendengar\n");
     printf("0. Keluar\n");
 }
 
@@ -270,22 +289,46 @@ void bacaTeks(const char *pesan, char *tujuan, int ukuran){
     }while(strlen(tujuan) == 0);
 }
 
-void nextLagu(Playlist *p){
+int nextLagu(Playlist *p){
     if (p->current == NULL){
         printf("Playlist masih kosong.\n");
+        return 0;
     }else if(p->current->next == p->head && p->repeat == 0){
         printf("Sudah di lagu terakhir.\n");
-    }else{
-        p->current = p->current->next;
+        return 0;
     }
+    p->current = p->current->next;
+    return 1;
 }
 
-void previousLagu(Playlist *p){
+int previousLagu(Playlist *p){
     if (p->current == NULL){
         printf("Playlist masih kosong.\n");
+        return 0;
     }else if(p->current == p->head && p->repeat == 0){
         printf("Sudah di lagu pertama.\n");
-    }else{
-        p->current = p->current->prev;
+        return 0;
+    }
+    p->current = p->current->prev;
+    return 1;
+}
+
+int hitungDurasi(Lagu *node, Lagu *head){
+    if(node->head == head){
+        return node->durasi
+    }
+    return node->durasi + hitungDurasi(node->next, head);
+}
+
+int hitungTotalDurasi(Playlist *p){
+    if(p->head == NULL){
+        return 0;
+    }
+    return hitungDurasi(p->head, p->head);
+}
+
+void tampilkanGenre(void){
+    for(int i = 0; i < JUMLAH_GENRE; i++){
+        printf("%d. %s\n", i + 1, daftarGenre[i]);
     }
 }
