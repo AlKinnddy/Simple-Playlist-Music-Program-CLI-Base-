@@ -9,10 +9,9 @@
 
 typedef struct Lagu{
     int id;
-    char judul[max_text];
-    char artis[max_text];
+    char judul[MAX_TEXT];
+    char artis[MAX_TEXT];
     int durasi;
-    float rating;
     int genre;
     struct Lagu *next;
     struct Lagu *prev;
@@ -28,10 +27,17 @@ typedef struct{
 void tambahLagu(Playlist *p, Lagu *baru);
 void hapusLagu(Playlist *p, Lagu *hapus);
 void tampilkanPlaylist(Playlist *p);
+Lagu *buatLagu(int id, const char *judul, const char *artis, int durasi, int genre); //durasinya dalam detik
 Lagu *cariLagu(Playlist *p, int id);
 
-int main(){
+int main(void){
+    Playlist playlist = {NULL, NULL, 0, 0};
 
+    tambahLagu(&playlist, buatLagu(1, "Kangen (Ku Kan Datang)", "Dewa 19", 335, 0));
+    tambahLagu(&playlist, buatLagu(2, "Lalu Biru", "eleanor whisper", 325, 0));
+    tambahLagu(&playlist, buatLagu(3, "Anything You Want", "Reality Club", 237, 0));
+
+    tampilkanPlaylist(&playlist);
 
     return 0;
 }
@@ -89,21 +95,41 @@ Lagu *cariLagu(Playlist *p, int id){
 
 void tampilkanPlaylist(Playlist *p){
     if(p-> head == NULL){
-        pritnf("Playlist masih kosong.\n");
+        printf("Playlist masih kosong.\n");
         return;
     }
 
     Lagu *bantu = p->head;
     int nomor = 1;
     do{
-        printf("%d. [ID %d] %s - %s (%d:%.2f)", nomor, bantu->id, bantu->judul, bantu->artis, bantu->durasi / 60, bantu->durasi % 60);
+        printf("%d. [ID %d] %s - %s (%d:%.2d)", nomor, bantu->id, bantu->judul, bantu->artis, bantu->durasi / 60, bantu->durasi % 60);
         
-        if(bantu = p->current){
-            print(" <---- diputar");
+        if(bantu == p->current){
+            printf(" <---- diputar");
         }
         printf("\n");
 
         bantu = bantu->next;
         nomor++;
     }while(bantu != p->head);
+}
+
+Lagu *buatLagu(int id, const char *judul, const char *artis, int durasi, int genre){
+    Lagu *baru = (Lagu*)malloc(sizeof(Lagu));
+    if(baru == NULL){
+        return NULL;
+    }
+
+    baru->id = id;
+    strncpy(baru->judul, judul, MAX_TEXT - 1);
+    baru->judul[MAX_TEXT - 1] = '\0';
+    strncpy(baru->artis, artis, MAX_TEXT - 1);
+    baru->artis[MAX_TEXT - 1] = '\0';
+    baru->durasi = durasi;
+    baru->genre = genre;
+
+    baru->next = NULL;
+    baru->prev = NULL;
+
+    return baru;
 }
