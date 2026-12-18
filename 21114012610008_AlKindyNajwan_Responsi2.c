@@ -30,22 +30,64 @@ void tampilkanPlaylist(Playlist *p);
 void tambahLaguBaru(Playlist *p, int id, const char *judul, const char *artis, int durasi, int genre);
 void bebaskanSemua(Playlist *p);
 void bacaTeks(const char *pesan, char *tujuan, int ukuran);
+void nextLagu(Playlist *p);
+void previousLagu(Playlist *p);
+void tampilkanMenu(void);
 int bacaInt(const char *pesan, int min, int max);
 Lagu *buatLagu(int id, const char *judul, const char *artis, int durasi, int genre); //durasinya dalam detik
 Lagu *cariLagu(Playlist *p, int id);
 
+
+
+
 int main(void){
     Playlist playlist = {NULL, NULL, 0, 0};
+    int pilihan;
+    int idBerikut = 1;
 
-    tambahLaguBaru(&playlist, 1, "Kan gen (Ku Kan Datang)", "Dewa 19", 335, 0);
-    tambahLaguBaru(&playlist, 2, "Lalu Biru", "eleanor whisper", 325, 0);
-    tambahLaguBaru(&playlist, 3, "Anything You Want", "Reality Club", 237, 0);
+    do{
+        tampilkanMenu();
+        printf("Repeat: %s\n", playlist.repeat ? "ON" : "OFF");
+        pilihan = bacaInt("Pilih Menu: ", 0, 6);
 
-    tampilkanPlaylist(&playlist);
+        switch(pilihan){
+            case 1: {
+                char Judul[MAX_TEXT], artis[MAX_TEXT];
+                bacaTeks("Judul: ", judul, MAX_TEXT);
+                bacaTeks("Artis: ", artis, MAX_TEXT);
+                int menit = bacaInt("Durasi (menit): ", 0, 600);
+                int detik = bacaInt("Durasi (detik): ", 0, 59);
+                int durasi = menit * 60 + detik;
+
+                if(durasi == 0){
+                    printf("Durasi tidak boleh nol!\n");
+                }else{
+                    tambahLagu(&playlist, idBerikut, judul, artis, durasi, 0);
+                    idBerikut++;
+                }
+                break;
+            }
+        }
+    }
     
     bebaskanSemua(&playlist);
 
     return 0;
+}
+
+
+
+
+// Function
+void tampilkanMenu(void){
+    printf("\n<=========PLAYLIST MUSIKKK=========>\n");
+    printf("1. Tambah Lagu\n");
+    printf("2. Hapus Lagu\n");
+    printf("3. Lihat Playlist\n");
+    printf("4. Next\n");
+    printf("5. Previous\n");
+    printf("6. Repeat ON/OFF\n");
+    printf("7. Keluar\n");
 }
 
 void tambahLagu(Playlist *p, Lagu *baru){
@@ -188,4 +230,24 @@ void bacaTeks(const char *pesan, char *tujuan, int ukuran){
             printf("Teks tidak boleh kosong!\n");
         }
     }while(strlen(tujuan) == 0);
+}
+
+void nextLagu(Playlist *p){
+    if (p->current == NULL){
+        printf("Playlist masih kosong.\n");
+    }else if(p->current->next == p->head && p->repeat == 0){
+        printf("Sudah di lagu terakhir.\n");
+    }else{
+        p->current = p->current->next;
+    }
+}
+
+void previousLagu(Playlist *p){
+    if (p->current == NULL){
+        printf("Playlist masih kosong.\n");
+    }else if(p->current == p->head && p->repeat == 0){
+        printf("Sudah di lagu pertama.\n");
+    }else{
+        p->current = p->current->prev;
+    }
 }
