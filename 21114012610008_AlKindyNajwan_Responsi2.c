@@ -29,6 +29,8 @@ void hapusLagu(Playlist *p, Lagu *hapus);
 void tampilkanPlaylist(Playlist *p);
 void tambahLaguBaru(Playlist *p, int id, const char *judul, const char *artis, int durasi, int genre);
 void bebaskanSemua(Playlist *p);
+void bacaTeks(const char *pesan, char *tujuan, int ukuran);
+int bacaInt(const char *pesan, int min, int max);
 Lagu *buatLagu(int id, const char *judul, const char *artis, int durasi, int genre); //durasinya dalam detik
 Lagu *cariLagu(Playlist *p, int id);
 
@@ -151,4 +153,39 @@ void bebaskanSemua(Playlist *p) {
     while (p->head != NULL) {
         hapusLagu(p, p->head);
     }
+}
+
+int bacaInt(const char *pesan, int min, int max){
+    char buff[50];
+    char *akhir;
+    long nilai;
+
+    while(1){
+        printf("%s", pesan);
+        if(fgets(buff, sizeof(buff), stdin) == NULL){
+            return min;
+        }
+        nilai = strtol(buff, &akhir, 10);
+        if(akhir == buf || (*akhir != '\n' && *akhir != '\0')){
+            printf("Input harus berupa angka!\n");
+        }else if(nilai < min || nilai > max){
+            printf("Input harus dalam rentang %d - %d!\n", min, max);
+        }else{
+            return (int)nilai;
+        }
+    }
+}
+
+void bacaTeks(const char *pesan, char *tujuan, int ukuran){
+    do{
+        printf("%s", pesan);
+        if(fgets(tujuan, ukuran, stdin) == NULL){
+            tujuan[0] = '\0';
+            return;
+        }
+        tujuan[strcspn(tujuan, '\n')] = '\0';
+        if(strlen(tujuan) == 0){
+            printf("Teks tidak boleh kosong!\n");
+        }
+    }while(strlen(tujuan) == 0);
 }
