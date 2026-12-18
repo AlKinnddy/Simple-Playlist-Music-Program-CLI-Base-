@@ -67,8 +67,46 @@ int main(void){
                 }
                 break;
             }
+            case 2: {
+                if(playlist.head == NULL){
+                    printf("Playlist masih kosong\n");
+                }else{
+                    tampilkanPlaylist(&playlist);
+                    int id = bacaInt("ID Lagu yang mau dihapus: ", 1, 1000);
+                    Lagu *target = cariLagu(&playlist, id);
+                    if(target != NULL){
+                        hapusLagu(&playlist, target);
+                        printf("Berhasil menghapus %s\n", target.judul);
+                    }else{
+                        printf("Lagu tidak ditemukan\n");
+                    }
+                }
+                break;
+            }
+            case 3: {
+                tampilkanPlaylist(&playlist);
+                break;
+            }
+            case 4: {
+                nextLagu(&playlist);
+                tampilkanPlaylist(&playlist);
+                break;
+            }
+            case 5: {
+                previousLagu(&playlist);
+                tampilkanPlaylist(&playlist);
+                break;
+            }
+            case 6: {
+                playlist.repeat = !playlist.repeat;
+                break;
+            }
+            case 0: {
+                printf("Sudah mendingan setelah dengar lagu? Sampai Jumpaaa....\n")
+                break
+            }
         }
-    }
+    }while(pilihan != 0);
     
     bebaskanSemua(&playlist);
 
@@ -87,7 +125,7 @@ void tampilkanMenu(void){
     printf("4. Next\n");
     printf("5. Previous\n");
     printf("6. Repeat ON/OFF\n");
-    printf("7. Keluar\n");
+    printf("0. Keluar\n");
 }
 
 void tambahLagu(Playlist *p, Lagu *baru){
