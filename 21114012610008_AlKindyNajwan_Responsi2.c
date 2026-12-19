@@ -42,6 +42,11 @@ void tampilkanMenu(void);
 void tampilkanGenre(void);
 void statistikGenre(Playlist *p);
 void shuffleLagu(Playlist *p);
+void kecilHuruf(const char *asal, char *tujuan, int ukuran);
+void cariJudulArtis(Playlist *p, const char *kunci);
+void tukarData(Lagu *a, Lagu *b);
+void urutkanLagu(Playlist *p, int kriteria);
+int bandingkan(Lagu *a, Lagu *b, int kriteria);
 int bacaInt(const char *pesan, int min, int max);
 int hitungDurasi(Lagu *node, Lagu *head);
 int hitungTotalDurasi(Playlist *p);
@@ -59,7 +64,7 @@ int main(void){
     do{
         tampilkanMenu();
         printf("Repeat: %s\n", playlist.repeat ? "ON" : "OFF");
-        pilihan = bacaInt("Pilih Menu: ", 0, 9);
+        pilihan = bacaInt("Pilih Menu: ", 0, 10);
 
         switch(pilihan){
             case 1: {
@@ -129,6 +134,19 @@ int main(void){
                 shuffleLagu(&playlist);
                 break;
             }
+            case 10; {
+                char kunci[MAX_TEXT];
+                bacaTeks("Kata Kunci: ", kunci, MAX_TEXT);
+                cariJudulArtis(&playlist, kunci);
+                break;
+            }
+            case 11: {
+                printf("1. Judul (A-Z)\n2. Durasi terpendek\n3. Durasi terpanjang");
+                int kriteria = bacaInt("Urutkan berdasarkan: ", 1, 3);
+                urutkanLagu(&playlist, kriteria);
+                tampilkanPlaylist(&playlist);
+                break;
+            }
             case 0: {
                 printf("Sudah mendingan setelah dengar lagu? Sampai Jumpaaa....\n")
                 break
@@ -156,6 +174,8 @@ void tampilkanMenu(void){
     printf("7. Total Durasi Mendengar\n");
     printf("8. Statistik Mendengar per Genre\n")
     printf("9. Shuffle Lagu\n");
+    printf("10. Cari Lagu\n");
+    printf("11. Urutkan Lagu\n");
     printf("0. Keluar\n");
 }
 
@@ -409,4 +429,85 @@ void shuffleLagu(Playlist *p){
     p->current = urutan[0];
 
     free(urutan);
+}
+
+void kecilHuruf(const char *asal, char *tujuan, int ukuran){
+    int null;
+    for(int i = 0; i < ukuran - 1 && asal[i] != '\0'; i++){
+        tujuan[i] = (char)tolower((unsigned char) asal[i]);
+        null++;
+    }
+    tujuan[null] = '\0';
+}
+
+void cariJudulArtis(Playlist *p, const char *kunci){
+    if(p->head == NULL){
+        printf("Playlist masih kosong\n");
+        return;
+    }
+
+    char kunciKecil[MAX_TEXT], judulKecil[MAX_TEXT], artisKecil[MAX_TEXT];
+    kecilHuruf(kunci, kunciKecil, MAX_TEXT);
+
+    int ketemu = 0;
+    Lagu *bantu = p->head;
+    do{
+        kecilHuruf(bantu->judul, judulKecil, MAX_TEXT);
+        kecilHuruf(bantu->artis, artisKecil, MAX_TEXT);
+
+        if(strstr(judulKecil, kunciKecil) != NULL || strstr(artisKecil, kunciKecil) != NULL){
+            printf("[ID %d] %s - %s (%d:%.2d)\n", bantu->id, bantu->judul, bantu->artis, bantu->durasi / 60, bantu->durasi % 60);
+            ketemu++;
+        }
+        bantu = bantu->next;
+    }while(bantu != p->head);
+
+    if(ketemu == 0){
+        printf("Lagu tidak ditemukan\n");
+    }else{
+        printf("%d Lagu ditemukan\n", ketemu);
+    }
+}
+
+void tukarData(Lagu *a, Lagu *b){
+    Lagu *aNext = a->next, *aPrev = a->prev;
+    Lagu *bNext = b->next, *bPrev = b->prev;
+
+    Lagu sementara = *a;
+    *a = *b;
+    *b = sementara;
+
+    a->next = aNext, a->prev = aPrev;
+    b->next = bNext, b->prev = bPrev;
+}
+
+int bandingkan(Lagu *a, Lagu *b, int kriteria){
+    if(kriteria == 1){
+        char x[MAX_TEXT], y[MAXT_TEXT];
+        kecilHuruf(a->judul, x, MAX_TEXT);
+        kecilHuruf(b->judul, y, MAX_TEXT);
+        return strcmp(x, y);
+    }if else(kriteria == 2){
+        return a->durasi - b->durasi;
+    }
+    return b->durasi - a->durasi;
+}
+
+void urutkanLagu(Playlist *p, int kriteria){
+    if(p->head == NULL || p->jumlah < 2){
+        return;
+    }
+
+    int idputar = p->current->id;
+
+    for(int i = 0; i < p->jumlah; i++){
+        Lagu *bantu = p->head; 
+        for(int j = 0; j < p->jumlah; j++){
+            if(bandingkan(bantu, bantu->next, kriteria) > 0){
+                tukarData(bantu, bantu->next);
+            }
+            bantu = bantu->next;
+        }
+    }
+    p->current = cariLagu(p, idputar);
 }
