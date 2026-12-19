@@ -41,6 +41,7 @@ void previousLagu(Playlist *p);
 void tampilkanMenu(void);
 void tampilkanGenre(void);
 void statistikGenre(Playlist *p);
+void shuffleLagu(Playlist *p);
 int bacaInt(const char *pesan, int min, int max);
 int hitungDurasi(Lagu *node, Lagu *head);
 int hitungTotalDurasi(Playlist *p);
@@ -58,7 +59,7 @@ int main(void){
     do{
         tampilkanMenu();
         printf("Repeat: %s\n", playlist.repeat ? "ON" : "OFF");
-        pilihan = bacaInt("Pilih Menu: ", 0, 8);
+        pilihan = bacaInt("Pilih Menu: ", 0, 9);
 
         switch(pilihan){
             case 1: {
@@ -124,6 +125,10 @@ int main(void){
                 statistikGenre(&playlist);
                 break;
             }
+            case 9: {
+                shuffleLagu(&playlist);
+                break;
+            }
             case 0: {
                 printf("Sudah mendingan setelah dengar lagu? Sampai Jumpaaa....\n")
                 break
@@ -150,6 +155,7 @@ void tampilkanMenu(void){
     printf("6. Repeat ON/OFF\n");
     printf("7. Total Durasi Mendengar\n");
     printf("8. Statistik Mendengar per Genre\n")
+    printf("9. Shuffle Lagu\n");
     printf("0. Keluar\n");
 }
 
@@ -367,5 +373,40 @@ void statistikGenre(Playlist *p){
             printf("%-10s: %d lagu, total %d:%.2d, rata-rata %.1f detik\n", daftarGenre[i], stat[i][0], stat[i][1] / 60, stat[i][1] % 60, rata);
         }
     }
+}
 
+void shuffleLagu(Playlist *p){
+    if(p->head == NULL){
+        printf("Playlist masih kosong\n");
+        return;
+    }
+
+    Lagu **urutan = (Lagu **)malloc(p->jumlah * sizeof(Lagu *));
+    if(urutan == NULL){
+        printf("Gagal shuffle karena memori penuh\n");
+        return;
+    }
+
+    Lagu *bantu = p->head;
+    int i = 0;
+    do{
+        urutan[i] = bantu;
+        i++;
+        bantu = bantu->next;
+    }while(bantu != p->head);
+
+    for(int i = p->jumlah - 1; i > 0; i--){
+        int j = rand() % (i + 1);
+        Lagu *tukar = urutan[i];
+        urutan[i] = urutan [j];
+        urutan[j] = tukar;
+    }
+
+    printf("Hasil Shuffle: \n");
+    for(int i = 0; i < p->jumlah; i++){
+        printf("%d. %s - %s\n", i + 1, urutan[i]->judul, urutan[i]->artis);
+    }
+    p->current = urutan[0];
+
+    free(urutan);
 }
