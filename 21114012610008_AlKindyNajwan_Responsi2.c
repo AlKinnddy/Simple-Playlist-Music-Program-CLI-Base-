@@ -40,6 +40,7 @@ void nextLagu(Playlist *p);
 void previousLagu(Playlist *p);
 void tampilkanMenu(void);
 void tampilkanGenre(void);
+void statistikGenre(Playlist *p);
 int bacaInt(const char *pesan, int min, int max);
 int hitungDurasi(Lagu *node, Lagu *head);
 int hitungTotalDurasi(Playlist *p);
@@ -57,7 +58,7 @@ int main(void){
     do{
         tampilkanMenu();
         printf("Repeat: %s\n", playlist.repeat ? "ON" : "OFF");
-        pilihan = bacaInt("Pilih Menu: ", 0, 6);
+        pilihan = bacaInt("Pilih Menu: ", 0, 8);
 
         switch(pilihan){
             case 1: {
@@ -119,6 +120,10 @@ int main(void){
                 printf("Waww! kamu mendengarkan selama %d:%.02d dari %d lagu...", total / 60, total % 60, playlist.jumlah);
                 break;
             }
+            case 8: {
+                statistikGenre(&playlist);
+                break;
+            }
             case 0: {
                 printf("Sudah mendingan setelah dengar lagu? Sampai Jumpaaa....\n")
                 break
@@ -144,6 +149,7 @@ void tampilkanMenu(void){
     printf("5. Previous\n");
     printf("6. Repeat ON/OFF\n");
     printf("7. Total Durasi Mendengar\n");
+    printf("8. Statistik Mendengar per Genre\n")
     printf("0. Keluar\n");
 }
 
@@ -331,4 +337,35 @@ void tampilkanGenre(void){
     for(int i = 0; i < JUMLAH_GENRE; i++){
         printf("%d. %s\n", i + 1, daftarGenre[i]);
     }
+}
+
+void statistikGenre(Playlist *p){
+    if(p->head == NULL){
+        printf("Playlist masih kosong\n");
+        return;
+    }
+
+    int stat[JUMLAH_GENRE][2];
+
+    for(int i = 0; i < JUMLAH_GENRE; i++){
+        for(int j = 0; j < 2; j++){
+            stati[i][j] = 0;
+        }
+    }
+
+    Lagu *bantu = p->head;
+
+    do{
+        stat[bantu->genre][0]++;
+        stat[bantu->genre][1] += bantu->durasi;
+        bantu = bantu->next;
+    }while(bantu != p->head);
+
+    for(int i = 0; i < JUMLAH_GENRE; i++){
+        if(stat[i][0] > 0){
+            float rata = (float)stat[i][1] / stat[i][0];
+            printf("%-10s: %d lagu, total %d:%.2d, rata-rata %.1f detik\n", daftarGenre[i], stat[i][0], stat[i][1] / 60, stat[i][1] % 60, rata);
+        }
+    }
+
 }
